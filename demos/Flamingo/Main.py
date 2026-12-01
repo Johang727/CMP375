@@ -3,6 +3,7 @@ from huggingface_hub import hf_hub_download
 from open_flamingo import create_model_and_transforms
 from PIL import Image
 from transformers import AutoModelForCausalLM
+from types import SimpleNamespace
 
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -26,6 +27,12 @@ def _patched_from_pretrained(*args, **kwargs):
 
     model.get_input_embeddings = _get_input_embeddings
     model.set_input_embeddings = _set_input_embeddings
+  if hasattr(model, "transformer") and hasattr(model.transformer, "blocks"):
+
+    def _get_decoder():
+      return SimpleNamespace(layers=model.transformer.blocks)
+
+    model.get_decoder = _get_decoder
   return model
 
 
