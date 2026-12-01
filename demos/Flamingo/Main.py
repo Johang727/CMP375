@@ -12,6 +12,7 @@ model, image_processor, tokenizer = create_model_and_transforms(
     lang_encoder_path="anas-awadalla/mpt-1b-redpajama-200b",
     tokenizer_path="anas-awadalla/mpt-1b-redpajama-200b",
     cross_attn_every_n_layers=1,
+    decoder_layers_attr_name="transformer.blocks",
 )
 
 checkpoint_path = hf_hub_download(
