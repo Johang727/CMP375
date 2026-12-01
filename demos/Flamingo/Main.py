@@ -10,16 +10,24 @@ dtype = torch.float16 if device == "cuda" else torch.float32
 
 _orig_from_pretrained = AutoModelForCausalLM.from_pretrained
 
+
 def _patched_from_pretrained(*args, **kwargs):
-    model = _orig_from_pretrained(*args, **kwargs)
-    if hasattr(model, "transformer") and hasattr(model.transformer, "wte"):
-        def _get_input_embeddings():
-            return model.transformer.wte
-        def _set_input_embeddings(new_embeddings):
-            model.transformer.wte = new_embeddings
-        model.get_input_embeddings = _get_input_embeddings
-        model.set_input_embeddings = _set_input_embeddings
-    return model
+  model = _orig_from_pretrained(*args, **kwargs)
+  if hasattr(model, "config") and not hasattr(model.config, "hidden_size"):
+    if hasattr(model.config, "d_model"):
+      model.config.hidden_size = model.config.d_model
+  if hasattr(model, "transformer") and hasattr(model.transformer, "wte"):
+
+    def _get_input_embeddings():
+      return model.transformer.wte
+
+    def _set_input_embeddings(new_embeddings):
+      model.transformer.wte = new_embeddings
+
+    model.get_input_embeddings = _get_input_embeddings
+    model.set_input_embeddings = _set_input_embeddings
+  return model
+
 
 AutoModelForCausalLM.from_pretrained = _patched_from_pretrained
 
