@@ -57,14 +57,16 @@ model.eval()
 
 tokenizer.padding_side = "left"
 
-# Interleaved few-shot prompt: two example images + target image
 prompt = (
-"<image>Question: What is in this image? Answer: a guy pointing backwards.<|endofchunk|><image>Question: What is in this image? Answer:"
+    "<image>This is a tennis player hitting a ball with a racket.<|endofchunk|>"
+    "<image>This is a guy pointing<|endofchunk|>"
+    "<image>This is"
 )
 
 images = [
-    Image.open("../point.png").convert("RGB"),
     Image.open("../tennis_racket_1.jpg").convert("RGB"),
+    Image.open("../point.png").convert("RGB"),
+    Image.open("../tennis_racket_2.jpg").convert("RGB"),
 ]
 
 # Shape expected by OpenFlamingo: (batch_size, num_media, num_frames, channels, height, width)
