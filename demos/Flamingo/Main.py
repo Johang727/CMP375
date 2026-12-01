@@ -1,0 +1,60 @@
+import torch
+from huggingface_hub import hf_hub_download
+from open_flamingo import create_model_and_transforms
+from PIL import Image
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+dtype = torch.float16 if device == "cuda" else torch.float32
+
+model, image_processor, tokenizer = create_model_and_transforms(
+    clip_vision_encoder_path="ViT-L-14",
+    clip_vision_encoder_pretrained="openai",
+    lang_encoder_path="anas-awadalla/mpt-1b-redpajama-200b",
+    tokenizer_path="anas-awadalla/mpt-1b-redpajama-200b",
+    cross_attn_every_n_layers=1,
+)
+
+checkpoint_path = hf_hub_download(
+    "openflamingo/OpenFlamingo-3B-vitl-mpt1b",
+    "checkpoint.pt",
+)
+model.load_state_dict(torch.load(checkpoint_path, map_location="cpu"), strict=False)
+model = model.to(device=device, dtype=dtype)
+model.eval()
+
+tokenizer.padding_side = "left"
+
+# Interleaved few-shot prompt: two example images + target image
+prompt = (
+    "<image>This is a tennis player hitting a ball with a racket.<|endofchunk|>"
+    "<image>This is a guy pointing<|endofchunk|>"
+    "<image>This is"
+)
+
+images = [
+    Image.open("../tennis_racket_1.jpg").convert("RGB"),
+    Image.open("../point.png").convert("RGB"),
+    Image.open("../tennis_racket_2").convert("RGB"),
+]
+
+# Shape expected by OpenFlamingo: (batch_size, num_media, num_frames, channels, height, width)
+vision_x = torch.stack([image_processor(img) for img in images], dim=0)
+vision_x = vision_x.unsqueeze(0).unsqueeze(2).to(device=device, dtype=dtype)
+
+lang_x = tokenizer([prompt], return_tensors="pt").to(device)
+
+with torch.no_grad():
+    generated_ids = model.generate(
+        vision_x=vision_x,
+        lang_x=lang_x["input_ids"],
+        attention_mask=lang_x["attention_mask"],
+        max_new_tokens=15,
+        num_beams=1,
+        do_sample=False,
+    )
+
+# Decode only newly generated tokens
+input_len = lang_x["input_ids"].shape[1]
+completion = tokenizer.decode(generated_ids[0][input_len:], skip_special_tokens=True)
+print("Prompt:", prompt)
+print("Completion:", completion.strip())

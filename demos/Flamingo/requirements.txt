@@ -1,0 +1,6 @@
+torch
+torchvision
+pillow
+huggingface_hub
+transformers
+open-flamingo
