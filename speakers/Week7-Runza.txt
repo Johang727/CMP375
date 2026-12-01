@@ -1,0 +1,101 @@
+Director of IT, Runza
+
+
+1. How often do client problems need human intervention? How much can be solved with chatbots alone?
+ - When credit cards are in question. Just the repetitive actions like helping with printers and the like.
+
+2. How is AI applied in your field?
+ - Used in drafting tickets for helpdesk workers to copy and paste. Fills in the category, priority, and other information.
+
+3. Do you find that there's an overreliance of AI in your field?
+ - There *was*, they were experimenting with an AI ordering system at a Runza, it always failed over. They wouldn't ever want an experience where you walk in, enter an order on a kiosk, and get your food like McDonalds with 0 human interaction.
+
+---
+
+1. How to measure if its worth the cost
+ - Helps out a lot for Runza, helps out after hours. Copy and paste the response if its accurate and send it back, saves time and resources.
+ - Cost is minimal, ~30 dollars so far
+
+2. Disadvantages with the Agent so far? (was this really answered well?)
+ - Not fully live yet
+ - Filling in the categories, filling in the stores, sometimes it didn't fill it out.
+ - Confidence level if its high
+ - No push back so far.
+ - Franchisees, people already know them, so will connect a list of employees to match them to stores.
+
+3. More or less AI use? Use it in more tickets or less.
+ - Within Freshdesk, this is probably all AI can take
+ - AI is trustworthy now, but when its not, all this private information has been fed. Be cautious with the information the AI gets.
+
+4. Implementing this in Customer Service? Could it lose personal interaction customers value at Runza?
+ - 7 yrs ago: AI order taking system in the drive thru. It always failed over.
+    - Had to start over if a human failed over.
+ - Some went to it then went away. Runza is the good service, homemade food. They don't wanna order from kiosks, meet no humans.
+ - Drive thru timers or accuracy
+    - Make sure Trent didn't put ketchup on the burger
+
+5. As new AI tools come out, how do you decide if they are worth adding.
+ - Runza until the middle of the year, there was no AI policy.
+    - Claude is the AI of choice.
+
+
+Recurring tickets, same response. Built an AI agent to do tickets for itself.
+
+
+Freshdesk is their ticketing software.
+
+
+Claude is used as the agent, used Claude as the code assistant.
+
+
+Knowledge base for Claude.
+
+
+Tested on offline first
+* Tabled categories on tickets, priority, category, etc. A baseline for how they should be.
+* Claude would figure out what needs to be input as priority, category, etc.
+* Was exceptional: catching all escalations.
+Created kAI notes for Claude in FreshDesk
+
+
+How it runs:
+1. Store opens a ticket
+2. Skip alerts, replies
+3. Redact information and attached photos
+   1. Photos redacted on card and security tickets.
+4. Find store and knowledge
+   1. Recent tickets, email
+5. Claude drafts a response in a note
+   1. Matches category, priority, type, draft, confidence, and if escalation needs required
+   2. Sources shown, suggests new articles
+6. Safety
+   1. Cards, security, always escalated
+7. Note and Fields
+   1. Human copies Claude’s output if good.
+8. Tech reviews and replies
+
+
+Security:
+* Human review, redaction, forced escalation, secrets locked, minimal logging (ticket text isnt logged), kill switch
+
+
+Learned when building the agent:
+* Stores use different keywords.
+   * KSE: Kearney South East
+* Local knowledge
+   * Ice cream and shakes are separate
+* Signatures fool it
+   * Store misinterpreted as person’s name
+* Techs already know the fix
+   * Generic drafts meant missing knowledge
+* Not used isn’t always wrong
+   * Draft is right, tech already did the work
+
+
+Final pilot review, auto replies upcoming.
+
+
+kAI articles can be as short as a paragraph
+
+Techs will be notified by the AI to follow up if an issue is stale.
+

@@ -1,0 +1,9 @@
+Val Andrei Fajardo
+
+Uses a Lightning AI Template
+
+LLM agents request tools, not run them.
+
+
+In a while loop aka the processing loop.
+
