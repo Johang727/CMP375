@@ -2,9 +2,26 @@ import torch
 from huggingface_hub import hf_hub_download
 from open_flamingo import create_model_and_transforms
 from PIL import Image
+from transformers import AutoModelForCausalLM
+
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 dtype = torch.float16 if device == "cuda" else torch.float32
+
+_orig_from_pretrained = AutoModelForCausalLM.from_pretrained
+
+def _patched_from_pretrained(*args, **kwargs):
+    model = _orig_from_pretrained(*args, **kwargs)
+    if hasattr(model, "transformer") and hasattr(model.transformer, "wte"):
+        def _get_input_embeddings():
+            return model.transformer.wte
+        def _set_input_embeddings(new_embeddings):
+            model.transformer.wte = new_embeddings
+        model.get_input_embeddings = _get_input_embeddings
+        model.set_input_embeddings = _set_input_embeddings
+    return model
+
+AutoModelForCausalLM.from_pretrained = _patched_from_pretrained
 
 model, image_processor, tokenizer = create_model_and_transforms(
     clip_vision_encoder_path="ViT-L-14",
@@ -35,7 +52,7 @@ prompt = (
 images = [
     Image.open("../tennis_racket_1.jpg").convert("RGB"),
     Image.open("../point.png").convert("RGB"),
-    Image.open("../tennis_racket_2").convert("RGB"),
+    Image.open("../tennis_racket_2.jpg").convert("RGB"),
 ]
 
 # Shape expected by OpenFlamingo: (batch_size, num_media, num_frames, channels, height, width)
