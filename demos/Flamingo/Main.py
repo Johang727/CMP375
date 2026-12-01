@@ -4,7 +4,7 @@ from open_flamingo import create_model_and_transforms
 from PIL import Image
 from transformers import AutoModelForCausalLM
 from types import SimpleNamespace
-
+import os
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 dtype = torch.float16 if device == "cuda" else torch.float32
@@ -59,15 +59,12 @@ tokenizer.padding_side = "left"
 
 # Interleaved few-shot prompt: two example images + target image
 prompt = (
-    "<image>This is a tennis player hitting a ball with a racket.<|endofchunk|>"
-    "<image>This is a guy pointing<|endofchunk|>"
-    "<image>This is"
+"<image>Question: What is in this image? Answer: a guy pointing backwards.<|endofchunk|><image>Question: What is in this image? Answer:"
 )
 
 images = [
-    Image.open("../tennis_racket_1.jpg").convert("RGB"),
     Image.open("../point.png").convert("RGB"),
-    Image.open("../tennis_racket_2.jpg").convert("RGB"),
+    Image.open("../tennis_racket_1.jpg").convert("RGB"),
 ]
 
 # Shape expected by OpenFlamingo: (batch_size, num_media, num_frames, channels, height, width)
@@ -89,5 +86,7 @@ with torch.no_grad():
 # Decode only newly generated tokens
 input_len = lang_x["input_ids"].shape[1]
 completion = tokenizer.decode(generated_ids[0][input_len:], skip_special_tokens=True)
+
+os.system("clear")
 print("Prompt:", prompt)
 print("Completion:", completion.strip())
