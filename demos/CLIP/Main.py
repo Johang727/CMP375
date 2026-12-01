@@ -1,11 +1,20 @@
 import torch
 import clip
 from PIL import Image
+import sys, os
+
+if len(sys.argv) == 1:
+    filename:str = "../tennis_racket_1.jpg"
+else:
+    filename:str = sys.argv[1]
+    if not os.path.isfile(filename):
+        print("Invalid File")
+        exit(1)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model, preprocess = clip.load("ViT-B/32", device=device)
 
-image = preprocess(Image.open("sample.jpg")).unsqueeze(0).to(device)
+image = preprocess(Image.open(filename)).unsqueeze(0).to(device)
 labels = [
     "a photo of a cat",
     "a photo of a dog",
